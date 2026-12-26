@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mis stickers</title>
+    <link rel="stylesheet" href="stickers.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Mis stickers</h1>
+      <div class="filters" role="group" aria-label="Filtrar stickers">
+        <button type="button" data-filter="todos" aria-pressed="true">Todos</button>
+        <button type="button" data-filter="panel" aria-pressed="false">Del panel</button>
+        <button type="button" data-filter="visto" aria-pressed="false">Vistos en TikTok</button>
+      </div>
+      <button type="button" id="download-all" disabled>Descargar todos</button>
+    </header>
+    <main>
+      <p id="status" role="status"></p>
+      <ul id="grid"></ul>
+      <div id="empty" hidden>
+        <h2>Aquí no hay stickers todavía</h2>
+        <p>Abre TikTok web y entra a un chat o a los comentarios de un video. Para sumar los tuyos, abre el panel de stickers del chat.</p>
+        <a href="https://www.tiktok.com/messages" target="_blank" rel="noopener">Abrir mensajes de TikTok</a>
+      </div>
+    </main>
+    <template id="card">
+      <li>
+        <img alt="Sticker" loading="lazy" />
+        <button type="button" class="download" title="Descargar" aria-label="Descargar sticker">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11" /><path d="M7 10l5 5 5-5" /><path d="M5 20h14" /></svg>
+          <span>Descargar</span>
+        </button>
+        <button type="button" class="remove">Quitar</button>
+      </li>
+    </template>
+    <script src="db.js"></script>
+    <script src="stickers.js"></script>
+  </body>
+</html>

@@ -1,17 +1,48 @@
 {
   "manifest_version": 3,
   "name": "Descargar stickers de TikTok",
-  "version": "0.1.0",
-  "description": "Agrega un botón y una opción de clic derecho para descargar stickers en TikTok web.",
-  "minimum_chrome_version": "111",
-  "permissions": ["downloads", "contextMenus"],
-  "background": { "service_worker": "background.js" },
+  "version": "0.2.0",
+  "description": "Descarga stickers de TikTok web y los reúne en una página con todos.",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "downloads",
+    "contextMenus"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
-      "matches": ["https://www.tiktok.com/*"],
-      "js": ["content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "https://www.tiktok.com/*"
+      ],
+      "js": [
+        "pagina.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.tiktok.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_start"
     }
-  ]
+  ],
+  "host_permissions": [
+    "https://*.ibyteimg.com/*",
+    "https://*.byteimg.com/*",
+    "https://*.tiktokcdn.com/*",
+    "https://*.tiktokcdn-us.com/*",
+    "https://*.tiktokcdn-eu.com/*"
+  ],
+  "action": {
+    "default_title": "Ver mis stickers"
+  }
 }

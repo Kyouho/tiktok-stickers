@@ -96,4 +96,32 @@
     },
     true,
   );
+
+  // Manda a la lista los stickers que van apareciendo.
+  const sent = new Set();
+
+  function report(urls, origin) {
+    const fresh = urls.filter((url) => {
+      const key = origin + new URL(url).pathname.split("~")[0];
+      return !sent.has(key) && sent.add(key);
+    });
+    if (!fresh.length) return;
+    try {
+      chrome.runtime.sendMessage({ type: "found", urls: fresh, origin }).catch(() => {});
+    } catch {
+      clearInterval(timer); // la extensión se actualizó: hay que recargar la página
+    }
+  }
+
+  window.addEventListener("message", (e) => {
+    if (e.source !== window || e.data?.source !== "tiktok-stickers") return;
+    if (!Array.isArray(e.data.urls)) return;
+    const urls = e.data.urls.filter((u) => typeof u === "string" && /^https:\/\//.test(u) && URL.canParse(u));
+    report(urls.slice(0, 1000), e.data.origin === "panel" ? "panel" : "visto");
+  });
+
+  const timer = setInterval(() => {
+    if (document.hidden) return;
+    report([...document.images].filter(isSticker).map(urlOf), "visto");
+  }, 1500);
 })();

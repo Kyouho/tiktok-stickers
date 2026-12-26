@@ -99,6 +99,35 @@ allButton.addEventListener("click", async () => {
     : `Listo: ${list.length} en Descargas/stickers-tiktok`;
 });
 
+$("#import").addEventListener("click", () => $("#files").click());
+
+$("#files").addEventListener("change", async (e) => {
+  const files = [...e.target.files].filter((f) => f.type.startsWith("image/"));
+  const known = new Set([...cards.keys()].map((id) => id.split("/").pop()));
+  const now = Date.now();
+  let added = 0;
+  busy = true;
+  update();
+  for (const [i, file] of files.entries()) {
+    const name = file.name.replace(/\.\w+$/, "").replace(/^sticker-/, "");
+    if (known.has(name)) continue;
+    known.add(name);
+    await stickerDb.put({
+      id: importedId(name),
+      url: `https://importado.invalid/${encodeURIComponent(name)}`,
+      // Copia propia: si el archivo se mueve o se borra, el sticker sigue aquí.
+      blob: new Blob([await file.arrayBuffer()], { type: file.type }),
+      date: now + i,
+    });
+    added++;
+    $("#status").textContent = `Importando ${i + 1} de ${files.length}…`;
+  }
+  e.target.value = "";
+  busy = false;
+  await render();
+  $("#status").textContent = `${added} importados. ${cards.size} stickers en total`;
+});
+
 // background.js avisa cuando guarda stickers nuevos.
 let pending;
 new BroadcastChannel("stickers").onmessage = () => {

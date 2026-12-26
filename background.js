@@ -74,7 +74,7 @@ async function save(urls) {
 async function saveOne(url) {
   const id = stickerId(url);
   const old = await stickerDb.get(id);
-  if (old?.blob) return false;
+  if (old?.blob || (await stickerDb.get(importedId(id.split("/").pop())))) return false;
   // Los enlaces de TikTok vencen, por eso se guarda la imagen y no solo la URL.
   const blob = await fetchImage(url);
   await stickerDb.put({

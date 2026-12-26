@@ -35,6 +35,11 @@ function stickerId(url) {
   return new URL(url).pathname.split("~")[0];
 }
 
+// Los importados desde archivos usan como nombre el mismo código que TikTok.
+function importedId(name) {
+  return `/importado/${name}`;
+}
+
 function stickerFileName(url, type) {
   const last = new URL(url).pathname.split("/").pop();
   const id = last.split("~")[0].replace(/\.\w{3,4}$/, "").replace(/[^\w-]/g, "").slice(0, 40) || Date.now();

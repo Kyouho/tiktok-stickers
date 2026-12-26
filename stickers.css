@@ -37,3 +37,15 @@ main { max-width: 1500px; margin: 0 auto; padding: 16px 24px 48px; }
 #empty { max-width: 460px; margin: 12vh auto; text-align: center; }
 #empty p { color: var(--muted); }
 #empty a { color: inherit; font-weight: 600; }
+
+/* Versión compacta dentro de TikTok: cuadrícula de 4 y clic para descargar. */
+.panel header { display: none; }
+.panel main { padding: 10px; }
+.panel #status { margin-bottom: 8px; font-size: 13px; }
+.panel #grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.panel #grid li { position: relative; padding: 4px; content-visibility: auto; }
+.panel #grid img { margin: 0; }
+.panel .remove { display: none; }
+.panel .download { position: absolute; inset: 0; align-items: end; padding: 6px; opacity: 0; background: rgb(0 0 0 / 0.45); color: #fff; font-size: 12px; }
+.panel .download svg { display: none; }
+.panel .download:is(:hover, :focus-visible, [data-state]) { opacity: 1; }

@@ -137,9 +137,44 @@
   let searchButton;
   let searching = false;
 
+  // Panel con la colección, como el de la app del celular.
+  let panelButton;
+  let panel;
+
+  function updatePanelButton(inMessages) {
+    if (!panelButton) {
+      if (!inMessages) return;
+      panelButton = document.createElement("button");
+      panelButton.id = "sticker-panel-button";
+      panelButton.type = "button";
+      panelButton.textContent = "Mis stickers";
+      panelButton.addEventListener("click", () => (panel ? closePanel() : openPanel()));
+    }
+    if (!panelButton.isConnected) document.body.append(panelButton);
+    panelButton.hidden = !inMessages;
+    if (!inMessages) closePanel();
+  }
+
+  function openPanel() {
+    panel = document.createElement("iframe");
+    panel.id = "sticker-panel";
+    panel.title = "Mis stickers";
+    panel.src = chrome.runtime.getURL("stickers.html?panel");
+    document.body.append(panel);
+    panelButton.textContent = "Cerrar stickers";
+  }
+
+  function closePanel() {
+    if (!panel) return;
+    panel.remove();
+    panel = undefined;
+    panelButton.textContent = "Mis stickers";
+  }
+
   function updateSearchButton() {
     const inMessages = location.pathname.startsWith("/messages");
     if (!inMessages) searching = false;
+    updatePanelButton(inMessages);
     if (!searchButton) {
       if (!inMessages) return;
       searchButton = document.createElement("button");

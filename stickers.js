@@ -1,4 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
+document.documentElement.classList.toggle("panel", location.search === "?panel");
 const grid = $("#grid");
 const allButton = $("#download-all");
 const cards = new Map(); // id -> { li, sticker, src }

@@ -123,6 +123,65 @@
 
   const timer = setInterval(() => {
     if (document.hidden) return;
-    report([...document.images].filter(isSticker).map(urlOf));
+    reportVisible();
+    updateSearchButton();
   }, 800);
+
+  function reportVisible() {
+    report([...document.images].filter(isSticker).map(urlOf));
+  }
+
+  // Botón de Mensajes: sube solo por la conversación hasta el principio.
+  const STEP_MS = 500;
+  const END_MS = 6000; // sin mensajes nuevos durante este tiempo = principio del chat
+  let searchButton;
+  let searching = false;
+
+  function updateSearchButton() {
+    const inMessages = location.pathname.startsWith("/messages");
+    if (!inMessages) searching = false;
+    if (!searchButton) {
+      if (!inMessages) return;
+      searchButton = document.createElement("button");
+      searchButton.id = "sticker-search-button";
+      searchButton.type = "button";
+      searchButton.addEventListener("click", () => (searching ? (searching = false) : search()));
+      searchButton.textContent = "Buscar stickers en este chat";
+    }
+    if (!searchButton.isConnected) document.body.append(searchButton);
+    searchButton.hidden = !inMessages;
+  }
+
+  // La lista de mensajes es la zona con scroll que está en el centro del chat.
+  function messageList() {
+    let el = document.elementFromPoint(innerWidth * 0.65, innerHeight * 0.5);
+    for (; el && el !== document.body; el = el.parentElement) {
+      const scrolls = /auto|scroll|overlay/.test(getComputedStyle(el).overflowY);
+      if (scrolls && el.scrollHeight > el.clientHeight + 10) return el;
+    }
+  }
+
+  async function search() {
+    const list = messageList();
+    if (!list) {
+      searchButton.textContent = "Abre un chat y prueba otra vez";
+      return;
+    }
+    const before = sent.size;
+    let position = "";
+    let lastMove = Date.now();
+    searching = true;
+    while (searching && list.isConnected && Date.now() - lastMove < END_MS) {
+      list.scrollBy({ top: -list.clientHeight * 0.8, behavior: "instant" });
+      await new Promise((resolve) => setTimeout(resolve, STEP_MS));
+      reportVisible();
+      const now = `${Math.round(list.scrollTop)}/${list.scrollHeight}`;
+      if (now !== position) lastMove = Date.now();
+      position = now;
+      searchButton.textContent = `Buscando… ${sent.size - before} nuevos. Parar`;
+    }
+    const stopped = !searching || !list.isConnected;
+    searching = false;
+    searchButton.textContent = `${stopped ? "Detenido" : "Listo"}: ${sent.size - before} nuevos. Buscar otra vez`;
+  }
 })();

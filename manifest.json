@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Descargar stickers de TikTok",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Descarga stickers de TikTok web y los reúne en una página con todos.",
   "minimum_chrome_version": "120",
   "permissions": [

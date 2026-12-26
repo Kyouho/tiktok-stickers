@@ -1,0 +1,18 @@
+#sticker-dl-button {
+  position: fixed;
+  z-index: 2147483647;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font: 16px/30px system-ui, sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+#sticker-dl-button[hidden] { display: none; }
+#sticker-dl-button:hover { background: #fe2c55; }
+#sticker-dl-button[data-state="ok"] { background: #1a9c4b; }
+#sticker-dl-button[data-state="error"] { background: #c62828; }

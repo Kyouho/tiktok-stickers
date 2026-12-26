@@ -1,0 +1,14 @@
+DESCARGAR STICKERS DE TIKTOK
+
+Instalar (Chrome en computadora)
+1. Descomprime el ZIP en una carpeta que no vayas a borrar.
+2. Abre chrome://extensions y activa el "Modo de desarrollador".
+3. Haz clic en "Cargar descomprimida" y elige la carpeta tiktok-stickers.
+4. Recarga TikTok.
+
+Usar
+- Pasa el mouse sobre un sticker, en mensajes o comentarios, y haz clic en el botón de descarga.
+- O haz clic derecho sobre el sticker y elige "Descargar sticker".
+- El archivo se guarda en Descargas como .webp, con su animación si la tiene.
+
+Si el botón muestra una X, recarga la página y prueba otra vez.

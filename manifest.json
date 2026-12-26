@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Descargar stickers de TikTok",
+  "version": "0.1.0",
+  "description": "Agrega un botón y una opción de clic derecho para descargar stickers en TikTok web.",
+  "minimum_chrome_version": "111",
+  "permissions": ["downloads", "contextMenus"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.tiktok.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_start"
+    }
+  ]
+}

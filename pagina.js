@@ -1,5 +1,5 @@
 // Corre dentro de la página de TikTok. Lee las respuestas que TikTok ya pidió
-// (panel de stickers, comentarios) y avisa a content.js de los stickers que traen.
+// (por ejemplo, los comentarios) y avisa a content.js de los stickers que traen.
 // No hace peticiones propias.
 (() => {
   const isObject = (v) => v && typeof v === "object";
@@ -44,7 +44,7 @@
       collect(JSON.parse(text), panel, urls);
       if (urls.length) {
         window.postMessage(
-          { source: "tiktok-stickers", urls: [...new Set(urls)], origin: panel ? "panel" : "visto" },
+          { source: "tiktok-stickers", urls: [...new Set(urls)] },
           location.origin,
         );
       }

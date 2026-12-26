@@ -21,8 +21,6 @@ button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; b
 button:hover { border-color: var(--muted); }
 button:disabled { opacity: 0.5; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.filters { display: flex; flex-wrap: wrap; gap: 6px; }
-.filters [aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--card); }
 #download-all { margin-left: auto; background: var(--accent); border-color: var(--accent); color: #fff; }
 main { max-width: 1500px; margin: 0 auto; padding: 16px 24px 48px; }
 #status { min-height: 1.5em; margin: 0 0 12px; color: var(--muted); }

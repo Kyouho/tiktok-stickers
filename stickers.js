@@ -2,11 +2,7 @@ const $ = (selector) => document.querySelector(selector);
 const grid = $("#grid");
 const allButton = $("#download-all");
 const cards = new Map(); // id -> { li, sticker, src }
-let filter = "todos";
 let busy = false;
-
-const matches = (s) => filter === "todos" || s.origin === filter;
-const visible = () => [...cards.values()].map((c) => c.sticker).filter(matches);
 
 function createCard(sticker) {
   const li = $("#card").content.firstElementChild.cloneNode(true);
@@ -46,8 +42,7 @@ async function render() {
 }
 
 function update() {
-  for (const { li, sticker } of cards.values()) li.hidden = !matches(sticker);
-  const count = visible().length;
+  const count = cards.size;
   $("#empty").hidden = count > 0;
   allButton.disabled = busy || count === 0;
   if (!busy) $("#status").textContent = count ? `${count} ${count === 1 ? "sticker" : "stickers"}` : "";
@@ -89,7 +84,7 @@ function finished(id) {
 }
 
 allButton.addEventListener("click", async () => {
-  const list = [...cards.values()].filter((c) => matches(c.sticker));
+  const list = [...cards.values()];
   let failed = 0;
   busy = true;
   update();
@@ -102,16 +97,6 @@ allButton.addEventListener("click", async () => {
   $("#status").textContent = failed
     ? `Se descargaron ${list.length - failed} de ${list.length}. Los que fallaron dicen "Reintentar".`
     : `Listo: ${list.length} en Descargas/stickers-tiktok`;
-});
-
-document.querySelectorAll("[data-filter]").forEach((button) => {
-  button.addEventListener("click", () => {
-    filter = button.dataset.filter;
-    document
-      .querySelectorAll("[data-filter]")
-      .forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-    update();
-  });
 });
 
 // background.js avisa cuando guarda stickers nuevos.

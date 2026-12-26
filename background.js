@@ -11,7 +11,7 @@ chrome.runtime.onInstalled.addListener(() => {
       documentUrlPatterns: ["https://www.tiktok.com/*"],
       // Los stickers de los DM vienen de ibyteimg.com. El segundo patrón cubre
       // otros servidores cuya ruta mencione "sticker".
-      targetUrlPatterns: ["https://*.ibyteimg.com/*", "https://*/*sticker*"],
+      targetUrlPatterns: ["https://*.ibyteimg.com/*", "https://*/*sticker*", "https://media.tenor.com/*"],
     });
   });
 });
@@ -24,7 +24,7 @@ chrome.contextMenus.onClicked.addListener((info) => {
 
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   if (msg?.type === "found") {
-    saving = saving.then(() => save(msg.urls, msg.origin)).catch(console.error);
+    saving = saving.then(() => save(msg.urls)).catch(console.error);
     return;
   }
   if (msg?.type !== "download") return;
@@ -66,22 +66,21 @@ chrome.action.onClicked.addListener(() => {
 let saving = Promise.resolve();
 const changes = new BroadcastChannel("stickers");
 
-async function save(urls, origin) {
-  const results = await Promise.all(urls.map((url) => saveOne(url, origin)));
+async function save(urls) {
+  const results = await Promise.all(urls.map(saveOne));
   if (results.some(Boolean)) changes.postMessage("changed");
 }
 
-async function saveOne(url, origin) {
+async function saveOne(url) {
   const id = stickerId(url);
   const old = await stickerDb.get(id);
-  if (old?.blob && (old.origin === "panel" || origin !== "panel")) return false;
+  if (old?.blob) return false;
   // Los enlaces de TikTok vencen, por eso se guarda la imagen y no solo la URL.
-  const blob = old?.blob ?? (await fetchImage(url));
+  const blob = await fetchImage(url);
   await stickerDb.put({
     id,
     url,
     blob,
-    origin: old?.origin === "panel" ? "panel" : origin,
     date: old?.date ?? Date.now(),
   });
   return true;

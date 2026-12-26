@@ -19,6 +19,6 @@ Si el botón muestra una ✕, recarga la página y prueba otra vez.
 
 ## Mis stickers
 
-La lista se llena sola mientras usas TikTok web con los stickers que aparecen en chats, comentarios y el panel de stickers. Para sumar los tuyos, abre un chat y luego el panel de stickers. Desde la página puedes descargar uno o todos; los de **Descargar todos** quedan en `Descargas/stickers-tiktok`.
+La lista se llena sola mientras usas TikTok web con los stickers que aparecen en chats y comentarios. Para sumar más, sube por la conversación de un chat. TikTok web no muestra tus stickers guardados, así que solo aparecen los que se hayan enviado. Desde la página puedes descargar uno o todos; los de **Descargar todos** quedan en `Descargas/stickers-tiktok`.
 
 Todo se guarda en tu navegador: la extensión no envía datos a ningún servidor propio ni pide tu contraseña.

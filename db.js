@@ -37,7 +37,7 @@ function stickerId(url) {
 
 function stickerFileName(url, type) {
   const last = new URL(url).pathname.split("/").pop();
-  const id = last.split("~")[0].replace(/[^\w-]/g, "").slice(0, 40) || Date.now();
+  const id = last.split("~")[0].replace(/\.\w{3,4}$/, "").replace(/[^\w-]/g, "").slice(0, 40) || Date.now();
   const ext =
     { "image/gif": "gif", "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" }[type] ??
     last.match(/\.(gif|png|jpe?g)$/i)?.[1].toLowerCase() ??

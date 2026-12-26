@@ -25,7 +25,9 @@ button:disabled { opacity: 0.5; cursor: default; }
 #download-all { background: var(--accent); border-color: var(--accent); color: #fff; }
 main { max-width: 1500px; margin: 0 auto; padding: 16px 24px 48px; }
 #status { min-height: 1.5em; margin: 0 0 12px; color: var(--muted); }
-#grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+#zoom { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+#zoom input { width: 110px; accent-color: var(--accent); cursor: pointer; }
+#grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--size, 160px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 #grid li { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 #grid img { width: 100%; aspect-ratio: 1; margin-bottom: 4px; object-fit: contain; }
 .download { display: flex; align-items: center; justify-content: center; gap: 6px; }

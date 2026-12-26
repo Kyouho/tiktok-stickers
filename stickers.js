@@ -1,6 +1,19 @@
 const $ = (selector) => document.querySelector(selector);
 document.documentElement.classList.toggle("panel", location.search === "?panel");
 const grid = $("#grid");
+
+// Control de tamaño: recuerda la última elección.
+const sizeInput = $("#size");
+if (sizeInput) {
+  const saved = localStorage.getItem("stickerSize");
+  const apply = (v) => document.documentElement.style.setProperty("--size", `${v}px`);
+  if (saved) sizeInput.value = saved;
+  apply(sizeInput.value);
+  sizeInput.addEventListener("input", () => {
+    apply(sizeInput.value);
+    localStorage.setItem("stickerSize", sizeInput.value);
+  });
+}
 const allButton = $("#download-all");
 const cards = new Map(); // id -> { li, sticker, src }
 let busy = false;

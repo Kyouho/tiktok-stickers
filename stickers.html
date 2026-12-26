@@ -12,6 +12,10 @@
       <button type="button" id="import">Importar</button>
       <input type="file" id="files" accept="image/*" multiple hidden />
       <button type="button" id="download-all" disabled>Descargar todos</button>
+      <label id="zoom" title="Tamaño de los stickers">
+        <span aria-hidden="true">Tamaño</span>
+        <input type="range" id="size" min="100" max="360" step="20" value="160" />
+      </label>
     </header>
     <main>
       <p id="status" role="status"></p>

@@ -136,6 +136,12 @@
   const END_MS = 6000; // sin mensajes nuevos durante este tiempo = principio del chat
   let searchButton;
   let searching = false;
+  let wake; // para cortar la espera al instante al pulsar "Parar"
+
+  function stopSearch() {
+    searching = false;
+    if (wake) wake(); // despierta la espera en curso ya mismo
+  }
 
   // Panel con la colección, como el de la app del celular.
   let panelButton;
@@ -162,10 +168,25 @@
     panel.src = chrome.runtime.getURL("stickers.html?panel");
     document.body.append(panel);
     panelButton.textContent = "Cerrar stickers";
+    // Cerrar al tocar fuera del panel (o con Esc), no solo con el botón.
+    setTimeout(() => {
+      document.addEventListener("pointerdown", onOutside, true);
+      document.addEventListener("keydown", onEsc, true);
+    });
+  }
+
+  function onOutside(e) {
+    if (e.target !== panel && e.target !== panelButton) closePanel();
+  }
+
+  function onEsc(e) {
+    if (e.key === "Escape") closePanel();
   }
 
   function closePanel() {
     if (!panel) return;
+    document.removeEventListener("pointerdown", onOutside, true);
+    document.removeEventListener("keydown", onEsc, true);
     panel.remove();
     panel = undefined;
     panelButton.textContent = "Mis stickers";
@@ -173,14 +194,21 @@
 
   function updateSearchButton() {
     const inMessages = location.pathname.startsWith("/messages");
-    if (!inMessages) searching = false;
+    if (!inMessages) stopSearch();
     updatePanelButton(inMessages);
     if (!searchButton) {
       if (!inMessages) return;
       searchButton = document.createElement("button");
       searchButton.id = "sticker-search-button";
       searchButton.type = "button";
-      searchButton.addEventListener("click", () => (searching ? (searching = false) : search()));
+      searchButton.addEventListener("click", () => {
+        if (searching) {
+          stopSearch();
+          searchButton.textContent = "Deteniendo…";
+        } else {
+          search();
+        }
+      });
       searchButton.textContent = "Buscar stickers en este chat";
     }
     if (!searchButton.isConnected) document.body.append(searchButton);
@@ -208,7 +236,13 @@
     searching = true;
     while (searching && list.isConnected && Date.now() - lastMove < END_MS) {
       list.scrollBy({ top: -list.clientHeight * 0.8, behavior: "instant" });
-      await new Promise((resolve) => setTimeout(resolve, STEP_MS));
+      // Espera que se puede cortar al instante con "Parar".
+      await new Promise((resolve) => {
+        wake = resolve;
+        setTimeout(resolve, STEP_MS);
+      });
+      wake = undefined;
+      if (!searching) break;
       reportVisible();
       const now = `${Math.round(list.scrollTop)}/${list.scrollHeight}`;
       if (now !== position) lastMove = Date.now();

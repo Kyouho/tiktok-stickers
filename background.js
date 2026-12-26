@@ -27,6 +27,15 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     saving = saving.then(() => save(msg.urls)).catch(console.error);
     return;
   }
+  if (msg?.type === "saveOne") {
+    const done = saving.then(() => save([msg.url]));
+    saving = done.catch(() => {});
+    done.then(
+      (added) => reply({ ok: true, added: added > 0 }),
+      (e) => reply({ ok: false, error: String(e?.message ?? e) }),
+    );
+    return true; // la respuesta llega después
+  }
   if (msg?.type !== "download") return;
   download(msg.url).then(
     () => reply({ ok: true }),
@@ -68,7 +77,9 @@ const changes = new BroadcastChannel("stickers");
 
 async function save(urls) {
   const results = await Promise.all(urls.map(saveOne));
-  if (results.some(Boolean)) changes.postMessage("changed");
+  const added = results.filter(Boolean).length;
+  if (added) changes.postMessage("changed");
+  return added;
 }
 
 async function saveOne(url) {

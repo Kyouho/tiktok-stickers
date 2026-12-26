@@ -1,6 +1,11 @@
-#sticker-dl-button {
+#sticker-actions {
   position: fixed;
   z-index: 2147483647;
+  display: flex;
+  gap: 4px;
+}
+#sticker-actions[hidden] { display: none; }
+#sticker-actions button {
   width: 30px;
   height: 30px;
   padding: 0;
@@ -12,10 +17,10 @@
   text-align: center;
   cursor: pointer;
 }
-#sticker-dl-button[hidden] { display: none; }
-#sticker-dl-button:hover { background: #fe2c55; }
-#sticker-dl-button[data-state="ok"] { background: #1a9c4b; }
-#sticker-dl-button[data-state="error"] { background: #c62828; }
+#sticker-actions button:hover { background: #fe2c55; }
+#sticker-actions button[data-state="ok"] { background: #1a9c4b; }
+#sticker-actions button[data-state="error"] { background: #c62828; }
+#sticker-save-button[data-state="idle"] { color: #ffd84d; }
 #sticker-search-button,
 #sticker-panel-button {
   position: fixed;

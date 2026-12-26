@@ -1,6 +1,6 @@
 (() => {
   const MIN_SIZE = 40; // ignora iconos pequeños
-  let button, current;
+  let bar, current, dlBtn, saveBtn;
 
   const urlOf = (img) => img.currentSrc || img.src;
 
@@ -26,58 +26,92 @@
       .find((el) => el instanceof HTMLImageElement && isSticker(el));
   }
 
-  function getButton() {
-    if (button) return button;
-    button = document.createElement("button");
-    button.id = "sticker-dl-button";
-    button.type = "button";
-    button.title = "Descargar sticker";
-    button.addEventListener("click", onClick);
-    return button;
+  // Al pasar por un sticker salen dos botones: descargar al equipo o guardar en Mis stickers.
+  const ICON = {
+    dl: { idle: "⬇", busy: "…", ok: "✓", error: "✕" },
+    save: { idle: "★", busy: "…", ok: "✓", error: "✕" },
+  };
+
+  function getBar() {
+    if (bar) return bar;
+    bar = document.createElement("div");
+    bar.id = "sticker-actions";
+    dlBtn = makeButton("sticker-dl-button", "Descargar al equipo", (e) => act(e, dlBtn, "dl", download));
+    saveBtn = makeButton("sticker-save-button", "Guardar en Mis stickers", (e) => act(e, saveBtn, "save", keep));
+    bar.append(saveBtn, dlBtn);
+    return bar;
   }
 
-  function setState(state) {
-    button.dataset.state = state;
-    button.textContent = { idle: "⬇", busy: "…", ok: "✓", error: "✕" }[state];
+  function makeButton(id, title, handler) {
+    const b = document.createElement("button");
+    b.id = id;
+    b.type = "button";
+    b.title = title;
+    b.addEventListener("click", handler);
+    return b;
+  }
+
+  function setState(b, kind, state) {
+    b.dataset.state = state;
+    b.textContent = ICON[kind][state];
   }
 
   function show(img) {
-    const b = getButton();
+    const b = getBar();
     if (!b.isConnected) document.body.append(b);
-    if (img !== current) setState("idle");
+    if (img !== current) {
+      setState(dlBtn, "dl", "idle");
+      setState(saveBtn, "save", "idle");
+    }
     current = img;
     const r = img.getBoundingClientRect();
-    b.style.left = `${r.right - 34}px`;
+    b.style.left = `${r.right - 68}px`;
     b.style.top = `${r.top + 4}px`;
     b.hidden = false;
   }
 
   function hide() {
-    if (button) button.hidden = true;
+    if (bar) bar.hidden = true;
     current = undefined;
   }
 
-  async function onClick(event) {
+  async function act(event, b, kind, run) {
     event.preventDefault();
     event.stopPropagation();
     const img = current;
-    if (!img || button.dataset.state === "busy") return;
-    setState("busy");
-    let result;
+    if (!img || b.dataset.state === "busy") return;
+    setState(b, kind, "busy");
+    const ok = await run(urlOf(img));
+    if (img === current) setState(b, kind, ok ? "ok" : "error");
+  }
+
+  async function download(url) {
     try {
-      result = await chrome.runtime.sendMessage({ type: "download", url: urlOf(img) });
+      const r = await chrome.runtime.sendMessage({ type: "download", url });
+      if (!r?.ok) console.warn("[stickers] No se pudo descargar:", r?.error);
+      return Boolean(r?.ok);
     } catch (e) {
       // Pasa si la extensión se actualizó con la página abierta: hay que recargar.
-      result = { ok: false, error: String(e) };
+      console.warn("[stickers] No se pudo descargar:", e);
+      return false;
     }
-    if (!result?.ok) console.warn("[stickers] No se pudo descargar:", result?.error);
-    if (img === current) setState(result?.ok ? "ok" : "error");
+  }
+
+  async function keep(url) {
+    try {
+      const r = await chrome.runtime.sendMessage({ type: "saveOne", url });
+      if (!r?.ok) console.warn("[stickers] No se pudo guardar:", r?.error);
+      return Boolean(r?.ok);
+    } catch (e) {
+      console.warn("[stickers] No se pudo guardar:", e);
+      return false;
+    }
   }
 
   document.addEventListener(
     "pointermove",
     (e) => {
-      if (button && e.target === button) return;
+      if (bar && (e.target === bar || bar.contains(e.target))) return;
       const img = stickerAt(e.clientX, e.clientY);
       if (img) show(img);
       else if (current) hide();
@@ -98,10 +132,12 @@
     true,
   );
 
-  // Manda a la lista los stickers que van apareciendo.
+  // Guardado en bloque: SOLO cuando el usuario pulsa "Buscar stickers en este chat".
+  // Fuera de eso, nada se guarda solo: se elige con los botones de cada sticker.
   const sent = new Set();
 
   function report(urls) {
+    if (!searching) return; // sin búsqueda activa no se guarda nada automáticamente
     const fresh = urls.filter((url) => {
       const key = new URL(url).pathname.split("~")[0];
       return !sent.has(key) && sent.add(key);
@@ -114,6 +150,7 @@
     }
   }
 
+  // pagina.js lee los stickers de las respuestas JSON de TikTok (útil durante la búsqueda).
   window.addEventListener("message", (e) => {
     if (e.source !== window || e.data?.source !== "tiktok-stickers") return;
     if (!Array.isArray(e.data.urls)) return;
@@ -123,7 +160,6 @@
 
   const timer = setInterval(() => {
     if (document.hidden) return;
-    reportVisible();
     updateSearchButton();
   }, 800);
 
@@ -132,8 +168,10 @@
   }
 
   // Botón de Mensajes: sube solo por la conversación hasta el principio.
-  const STEP_MS = 500;
-  const END_MS = 6000; // sin mensajes nuevos durante este tiempo = principio del chat
+  const MIN_MS = 150; // tiempo mínimo para que pinte lo nuevo tras cada salto
+  const POLL_MS = 120; // cada cuánto se revisa mientras sigue cargando
+  const STEP_CAP = 1500; // tope de espera si está cargando lento
+  const END_MS = 1800; // sin cambios durante este tiempo = principio del chat
   let searchButton;
   let searching = false;
   let wake; // para cortar la espera al instante al pulsar "Parar"
@@ -141,6 +179,14 @@
   function stopSearch() {
     searching = false;
     if (wake) wake(); // despierta la espera en curso ya mismo
+  }
+
+  // Espera cancelable al instante con "Parar".
+  function sleep(ms) {
+    return new Promise((resolve) => {
+      wake = resolve;
+      setTimeout(resolve, ms);
+    });
   }
 
   // Panel con la colección, como el de la app del celular.
@@ -231,22 +277,30 @@
       return;
     }
     const before = sent.size;
-    let position = "";
+    let lastH = -1;
+    let lastTop = -1;
     let lastMove = Date.now();
     searching = true;
     while (searching && list.isConnected && Date.now() - lastMove < END_MS) {
-      list.scrollBy({ top: -list.clientHeight * 0.8, behavior: "instant" });
-      // Espera que se puede cortar al instante con "Parar".
-      await new Promise((resolve) => {
-        wake = resolve;
-        setTimeout(resolve, STEP_MS);
-      });
+      list.scrollBy({ top: -list.clientHeight, behavior: "instant" });
+      // Espera mínima para que pinte; sigue esperando solo mientras cargue más.
+      await sleep(MIN_MS);
       wake = undefined;
       if (!searching) break;
       reportVisible();
-      const now = `${Math.round(list.scrollTop)}/${list.scrollHeight}`;
-      if (now !== position) lastMove = Date.now();
-      position = now;
+      const cap = Date.now() + STEP_CAP;
+      let h = list.scrollHeight;
+      while (searching && list.scrollHeight > h && Date.now() < cap) {
+        h = list.scrollHeight;
+        await sleep(POLL_MS);
+        wake = undefined;
+        reportVisible();
+      }
+      if (!searching) break;
+      const top = Math.round(list.scrollTop);
+      if (list.scrollHeight !== lastH || top !== lastTop) lastMove = Date.now();
+      lastH = list.scrollHeight;
+      lastTop = top;
       searchButton.textContent = `Buscando… ${sent.size - before} nuevos. Parar`;
     }
     const stopped = !searching || !list.isConnected;
